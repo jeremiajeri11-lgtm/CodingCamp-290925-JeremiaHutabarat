@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id" class=""> <!-- Kelas 'dark' akan ditambahkan di sini oleh JS -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeremiah To-do list</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Konfigurasi Tailwind untuk mengaktifkan mode gelap berdasarkan class
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Memuat Font Inter dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icon untuk tombol hapus -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Menggunakan font Inter sebagai default */
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Latar belakang gradient untuk light mode */
+        body:not(.dark) {
+            background: linear-gradient(to top, #fefce8, #f9fafb); /* Gradasi dari kuning lembut ke putih keabuan */
+        }
+        /* Style custom untuk checkbox */
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        .dark .custom-checkbox:checked {
+             background-color: #6366f1;
+             border-color: #6366f1;
+        }
+        /* Style untuk tugas yang sudah selesai */
+        .completed {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        .dark .completed {
+            color: #6b7280;
+        }
+        /* Style untuk tombol filter yang aktif */
+        .filter-btn-active {
+            background-color: #4f46e5;
+            color: white !important;
+        }
+        .dark .filter-btn-active {
+            background-color: #6366f1;
+        }
+    </style>
+</head>
+<body class="dark:bg-gray-900 text-gray-800 dark:text-gray-200 flex items-center justify-center min-h-screen p-4 transition-colors duration-300">
+
+    <div class="w-full max-w-2xl mx-auto bg-white/80 backdrop-blur-sm dark:bg-gray-800 rounded-xl shadow-lg p-6 md:p-8 relative">
+        
+        <!-- Tombol Dark Mode Toggle -->
+        <button id="theme-toggle" class="absolute top-6 right-6 p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
+            <svg id="theme-icon-light" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+            <svg id="theme-icon-dark" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+
+        <!-- Judul Aplikasi -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-indigo-600 dark:text-indigo-400">Daftar Tugasku</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-2">Atur semua tugasmu di satu tempat.</p>
+        </header>
+
+        <!-- Form untuk Menambah Tugas Baru -->
+        <form id="todo-form" class="flex items-center gap-3 mb-6">
+            <input type="text" id="todo-input" placeholder="Apa yang ingin kamu kerjakan hari ini?" class="w-full px-4 py-3 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200" autocomplete="off">
+            <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-transform transform hover:scale-105">
+                Tambah
+            </button>
+        </form>
+
+        <!-- Filter Tugas -->
+        <div class="flex flex-wrap justify-center gap-2 mb-6 border-b border-gray-200 dark:border-gray-700 pb-4">
+            <button data-filter="all" class="filter-btn filter-btn-active px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition">Semua</button>
+            <button data-filter="active" class="filter-btn px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition">Aktif</button>
+            <button data-filter="completed" class="filter-btn px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition">Selesai</button>
+        </div>
+
+        <!-- Daftar Tugas -->
+        <div id="todo-list-container">
+            <ul id="todo-list" class="space-y-3">
+                <!-- Tugas akan ditambahkan di sini oleh JavaScript -->
+            </ul>
+            <p id="empty-message" class="text-center text-gray-500 dark:text-gray-400 mt-8 hidden">Yeay! Tidak ada tugas yang perlu dikerjakan.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Logika awal untuk mengatur tema sebelum DOM dimuat untuk menghindari kedipan
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Seleksi elemen-elemen DOM
+            const todoForm = document.getElementById('todo-form');
+            const todoInput = document.getElementById('todo-input');
+            const todoList = document.getElementById('todo-list');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const emptyMessage = document.getElementById('empty-message');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-icon-light');
+            const darkIcon = document.getElementById('theme-icon-dark');
+
+
+            // Fungsi untuk update icon tema
+            const updateThemeIcon = () => {
+                if (document.documentElement.classList.contains('dark')) {
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+            };
+
+            // Event listener untuk tombol tema
+            themeToggleBtn.addEventListener('click', () => {
+                // Toggle kelas dark di elemen html
+                document.documentElement.classList.toggle('dark');
+                
+                // Simpan preferensi tema
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                }
+                updateThemeIcon();
+            });
+
+
+            // State management
+            let todos = JSON.parse(localStorage.getItem('todos')) || [];
+            let currentFilter = 'all';
+
+            // Fungsi untuk menyimpan data ke Local Storage
+            const saveTodos = () => {
+                localStorage.setItem('todos', JSON.stringify(todos));
+            };
+
+            // Fungsi utama untuk me-render daftar tugas
+            const renderTodos = () => {
+                todoList.innerHTML = '';
+
+                const filteredTodos = todos.filter(todo => {
+                    if (currentFilter === 'active') return !todo.completed;
+                    if (currentFilter === 'completed') return todo.completed;
+                    return true; // untuk filter 'all'
+                });
+
+                if (filteredTodos.length === 0 && todos.length > 0) {
+                     emptyMessage.textContent = "Tidak ada tugas dalam filter ini.";
+                     emptyMessage.classList.remove('hidden');
+                } else if (todos.length === 0) {
+                    emptyMessage.textContent = "Yeay! Tidak ada tugas yang perlu dikerjakan.";
+                    emptyMessage.classList.remove('hidden');
+                }
+                else {
+                    emptyMessage.classList.add('hidden');
+                }
+
+                filteredTodos.forEach(todo => {
+                    const li = document.createElement('li');
+                    li.setAttribute('data-id', todo.id);
+                    li.className = 'flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg shadow-sm transition-all duration-300';
+
+                    const checkboxContainer = document.createElement('div');
+                    checkboxContainer.className = 'flex items-center gap-3';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = todo.completed;
+                    checkbox.className = 'h-5 w-5 rounded border-gray-300 dark:border-gray-600 text-indigo-600 focus:ring-indigo-500 custom-checkbox cursor-pointer';
+                    
+                    const todoText = document.createElement('span');
+                    todoText.textContent = todo.text;
+                    todoText.className = 'text-gray-700 dark:text-gray-300';
+
+                    if (todo.completed) {
+                        li.classList.add('bg-green-50', 'dark:bg-green-900/20');
+                        todoText.classList.add('completed');
+                    }
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors';
+                    deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+
+                    checkboxContainer.appendChild(checkbox);
+                    checkboxContainer.appendChild(todoText);
+                    li.appendChild(checkboxContainer);
+                    li.appendChild(deleteBtn);
+                    
+                    todoList.appendChild(li);
+                });
+            };
+
+            // Menambahkan tugas baru
+            todoForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newTodoText = todoInput.value.trim();
+                
+                if (newTodoText) {
+                    const newTodo = {
+                        id: Date.now(),
+                        text: newTodoText,
+                        completed: false
+                    };
+                    todos.unshift(newTodo); // Menambah ke awal array
+                    saveTodos();
+                    renderTodos();
+                    todoInput.value = '';
+                    todoInput.focus();
+                }
+            });
+
+            // Aksi pada daftar tugas (selesai/hapus)
+            todoList.addEventListener('click', (e) => {
+                const target = e.target;
+                const parentLi = target.closest('li');
+                if (!parentLi) return;
+
+                const todoId = Number(parentLi.dataset.id);
+
+                // Menandai tugas sebagai selesai
+                if (target.type === 'checkbox') {
+                    const todo = todos.find(t => t.id === todoId);
+                    if (todo) {
+                        todo.completed = target.checked;
+                        saveTodos();
+                        renderTodos();
+                    }
+                }
+
+                // Menghapus tugas
+                if (target.closest('button')) {
+                    todos = todos.filter(t => t.id !== todoId);
+                    saveTodos();
+                    parentLi.classList.add('opacity-0', 'transform', '-translate-x-full');
+                    setTimeout(() => {
+                        renderTodos();
+                    }, 300);
+                }
+            });
+
+            // Mengatur filter
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    currentFilter = button.dataset.filter;
+                    
+                    filterButtons.forEach(btn => btn.classList.remove('filter-btn-active'));
+                    button.classList.add('filter-btn-active');
+                    
+                    renderTodos();
+                });
+            });
+
+            // Render awal saat halaman dimuat
+            updateThemeIcon();
+            renderTodos();
+        });
+    </script>
+
+</body>
+</html>
+
